@@ -2,42 +2,68 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Hollow House</title>
 <style>
-  html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:Georgia,serif;color:#ddd;user-select:none}
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:Georgia,serif;color:#ddd;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none;overscroll-behavior:none}
   canvas{display:block}
   #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba(0,0,0,.85) 100%)}
   #red{position:fixed;inset:0;pointer-events:none;background:#900;opacity:0;transition:opacity .2s}
   #cross{position:fixed;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:rgba(255,255,255,.5);pointer-events:none}
-  #obj{position:fixed;left:18px;top:14px;font-size:16px;color:#bbb;text-shadow:0 0 6px #000;max-width:55vw;display:none}
+  #obj{position:fixed;left:18px;top:14px;font-size:16px;color:#bbb;text-shadow:0 0 6px #000;max-width:55vw;display:none;pointer-events:none}
   #obj small{display:block;color:#777;margin-top:3px}
-  #prompt{position:fixed;left:50%;top:58%;transform:translateX(-50%);font-size:18px;color:#fff;text-shadow:0 0 8px #000;opacity:0;transition:opacity .15s;pointer-events:none}
+  #prompt{position:fixed;left:50%;top:58%;transform:translateX(-50%);font-size:18px;color:#fff;text-shadow:0 0 8px #000;opacity:0;transition:opacity .15s;pointer-events:none;white-space:nowrap}
   #sub{position:fixed;left:50%;bottom:9%;transform:translateX(-50%);width:min(80vw,760px);text-align:center;font-size:20px;line-height:1.4;text-shadow:0 0 8px #000,0 0 3px #000;opacity:0;transition:opacity .3s;pointer-events:none}
   #sub b{color:#e6a8a8}
-  #stam{position:fixed;left:18px;bottom:18px;width:120px;height:4px;background:#1a1a1a;opacity:0;transition:opacity .3s}
+  #stam{position:fixed;left:50%;transform:translateX(-50%);bottom:3%;width:120px;height:4px;background:#1a1a1a;opacity:0;transition:opacity .3s;pointer-events:none}
   #stam div{height:100%;width:100%;background:#9ab}
-  #note{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-1deg);width:min(86vw,470px);background:#d9ceae;color:#2a2418;padding:24px 30px;box-shadow:0 0 80px #000;display:none;font-size:19px;line-height:1.5;white-space:pre-line}
+  #note{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-1deg);width:min(86vw,470px);background:#d9ceae;color:#2a2418;padding:24px 30px;box-shadow:0 0 80px #000;display:none;font-size:19px;line-height:1.5;white-space:pre-line;z-index:15}
   #note h3{margin:0 0 10px;font-size:15px;letter-spacing:2px;text-transform:uppercase;color:#6b5a38}
   #note .hint{margin-top:14px;font-size:13px;color:#7a6a48;text-align:right}
-  #screen{position:fixed;inset:0;background:rgba(0,0,0,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;padding:20px;transition:background 2s}
-  #screen h1{font-size:clamp(34px,7vw,68px);letter-spacing:8px;margin:0 0 18px;color:#b22;font-weight:normal}
+  #screen{position:fixed;inset:0;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;padding:20px;transition:background 2s;z-index:20}
+  #screen h1{font-size:clamp(30px,7vw,68px);letter-spacing:8px;margin:0 0 18px;color:#b22;font-weight:normal}
   #screen p{max-width:620px;font-size:19px;line-height:1.55;color:#aaa;margin:6px 0}
   #screen .small{font-size:15px;color:#777}
   #screen.white{background:#f2efe6}
   #screen.white h1{color:#222}
   #screen.white p{color:#444}
+
+  /* ---------- touch UI ---------- */
+  #touchUI{display:none}
+  body.touch #touchUI{display:block}
+  #joy{position:fixed;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);display:none;pointer-events:none;z-index:10}
+  #knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.3)}
+  .btn{position:fixed;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.3);color:#fff;display:flex;align-items:center;justify-content:center;text-shadow:0 0 6px #000;z-index:10}
+  #btnE{right:28px;bottom:36px;width:84px;height:84px;font-size:34px}
+  #btnE.on{background:rgba(230,80,80,.5);border-color:#fff}
+  #btnRun{right:128px;bottom:28px;width:62px;height:62px;font-size:14px}
+  #btnRun.on{background:rgba(255,255,255,.35)}
+  #btnPause{right:14px;top:12px;width:42px;height:42px;font-size:14px}
+  #rotate{position:fixed;inset:0;z-index:99;background:#000;color:#ccc;display:none;align-items:center;justify-content:center;text-align:center;font-size:22px;padding:30px}
+  @media (orientation:portrait){ body.touch #rotate{display:flex} }
+  body.touch #obj{font-size:13px;top:8px;left:12px;max-width:50vw}
+  body.touch #sub{bottom:14%;font-size:17px;width:70vw}
+  body.touch #note{font-size:15px;padding:16px 20px;max-height:80vh;overflow:hidden}
+  body.touch #screen p{font-size:15px}
+  body.touch #screen h1{margin-bottom:8px}
 </style>
 </head>
 <body>
 <div id="vig"></div><div id="red"></div><div id="cross"></div>
 <div id="obj"></div><div id="prompt"></div><div id="sub"></div><div id="stam"><div></div></div>
 <div id="note"></div>
+<div id="touchUI">
+  <div id="joy"><div id="knob"></div></div>
+  <div class="btn" id="btnE">&#9995;</div>
+  <div class="btn" id="btnRun">RUN</div>
+  <div class="btn" id="btnPause">&#10074;&#10074;</div>
+</div>
+<div id="rotate">Please rotate your phone to landscape mode</div>
 <div id="screen">
   <h1>HOLLOW HOUSE</h1>
   <p>Three nights ago your sister Lena called you in a whisper:<br><i>"Sam, come to Hollow House. Don't let it hear you."</i></p>
   <p>Now you're standing in her front hall, and the door has just locked behind you.</p>
-  <p class="small"><br>WASD move &nbsp;·&nbsp; Mouse look &nbsp;·&nbsp; E interact &nbsp;·&nbsp; Shift sprint<br>Headphones recommended. Click to enter.</p>
+  <p class="small" id="ctrl"></p>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -48,14 +74,19 @@ if (typeof THREE === 'undefined') {
   $('screen').innerHTML = '<p>Could not load the 3D engine (Three.js). Check your internet connection and refresh the page.</p>';
   return;
 }
+const IS_TOUCH = matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+if (IS_TOUCH) document.body.classList.add('touch');
+$('ctrl').innerHTML = IS_TOUCH
+  ? '<br>Drag the LEFT side to move &nbsp;·&nbsp; Drag the RIGHT side to look<br>Hand button: interact &nbsp;·&nbsp; RUN button: sprint<br>Landscape mode · headphones recommended<br><br>Tap to enter'
+  : '<br>WASD move &nbsp;·&nbsp; Mouse look &nbsp;·&nbsp; E interact &nbsp;·&nbsp; Shift sprint<br>Headphones recommended. Click to enter.';
 const rand = (a, b) => a + Math.random() * (b - a);
 
 // ======================= Renderer / scene =======================
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const renderer = new THREE.WebGLRenderer({ antialias: !IS_TOUCH, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, IS_TOUCH ? 1.5 : 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = IS_TOUCH ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
 document.body.insertBefore(renderer.domElement, document.body.firstChild);
 
 const scene = new THREE.Scene();
@@ -64,20 +95,22 @@ scene.fog = new THREE.FogExp2(0x030305, 0.085);
 const camera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, 0.05, 60);
 camera.rotation.order = 'YXZ';
 scene.add(camera);
-addEventListener('resize', () => {
+function onResize() {
   renderer.setSize(innerWidth, innerHeight);
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-});
+}
+addEventListener('resize', onResize);
+addEventListener('orientationchange', () => setTimeout(onResize, 300));
 
 // ======================= Lights =======================
 scene.add(new THREE.AmbientLight(0x20263a, 0.55));
 const torch = new THREE.SpotLight(0xffeccc, 2.2, 24, Math.PI / 5.5, 0.55, 1.4);
 torch.castShadow = true;
-torch.shadow.mapSize.set(1024, 1024);
+torch.shadow.mapSize.set(IS_TOUCH ? 512 : 1024, IS_TOUCH ? 512 : 1024);
 torch.shadow.camera.near = 0.15; torch.shadow.camera.far = 24; torch.shadow.bias = -0.0005;
 torch.position.set(0.15, -0.1, 0);
 camera.add(torch); camera.add(torch.target); torch.target.position.set(0, 0, -3);
-camera.add(new THREE.PointLight(0x3a4560, 0.25, 5));
+if (!IS_TOUCH) camera.add(new THREE.PointLight(0x3a4560, 0.25, 5));
 
 const lightDefs = [];
 function roomLight(color, base, dist, x, y, z, flick) {
@@ -89,14 +122,14 @@ const kitchenLight = roomLight(0xff9a50, 0.9, 9, 8, 2.6, 0.3, 0.25);
 const tvLight      = roomLight(0x7a9acc, 0.7, 7, -11, 1.1, 0, 0.5);
 const moonLight    = roomLight(0x6688cc, 0.9, 9, 0, 1.9, -10.8, 0.03);
 const candleLight  = roomLight(0xff8a3a, 1.3, 8, 8.5, 0.95, 10, 0.2);
-const lenaGlow     = roomLight(0x9ab4ff, 0.5, 5, 8, 1.6, 10.2, 0.1);
+const lenaGlow     = IS_TOUCH ? { base: 0, l: { intensity: 0 }, flick: 0 } : roomLight(0x9ab4ff, 0.5, 5, 8, 1.6, 10.2, 0.1);
 
 // ======================= Textures & materials =======================
 function tex(w, h, fn, rx, ry) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   fn(c.getContext('2d'), w, h);
   const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4; return t;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 2; return t;
 }
 const woodTex = tex(256, 256, (g, w, h) => {
   for (let i = 0; i < 8; i++) {
@@ -195,17 +228,17 @@ function openDoor(d) {
 const rug = new THREE.Mesh(new THREE.PlaneGeometry(4, 3), mat(0x4a1414, 1));
 rug.rotation.x = -Math.PI / 2; rug.position.set(0, 0.02, 0); rug.receiveShadow = true; scene.add(rug);
 box(1.1, 0.8, 0.6, 2.9, 0.4, 2.9, mWood);
-box(0.6, 2.2, 0.4, -3.5, 1.1, 3.4, mDark);                           // grandfather clock
-box(0.05, 1.2, 0.9, -3.8, 1.7, -2.4, mDark, false); box(0.05, 1.0, 0.7, 3.8, 1.7, -2.6, mDark, false); // frames
+box(0.6, 2.2, 0.4, -3.5, 1.1, 3.4, mDark);
+box(0.05, 1.2, 0.9, -3.8, 1.7, -2.4, mDark, false); box(0.05, 1.0, 0.7, 3.8, 1.7, -2.6, mDark, false);
 // ---------- Living room ----------
-box(3, 0.5, 1.1, -8, 0.25, -3.0, mFab); box(3, 0.9, 0.3, -8, 0.75, -3.5, mFab);   // couch
-box(1.6, 0.45, 0.9, -8, 0.225, -0.8, mWood);                                      // coffee table
-box(1, 0.5, 1, -10.5, 0.25, 2.3, mFab2); box(1, 0.8, 0.25, -10.5, 0.75, 2.85, mFab2); // armchair
-box(0.5, 0.6, 1.8, -11.5, 0.3, 0, mWood);                                         // TV stand
-box(0.15, 0.9, 1.5, -11.6, 1.05, 0, mBlack);                                      // TV
+box(3, 0.5, 1.1, -8, 0.25, -3.0, mFab); box(3, 0.9, 0.3, -8, 0.75, -3.5, mFab);
+box(1.6, 0.45, 0.9, -8, 0.225, -0.8, mWood);
+box(1, 0.5, 1, -10.5, 0.25, 2.3, mFab2); box(1, 0.8, 0.25, -10.5, 0.75, 2.85, mFab2);
+box(0.5, 0.6, 1.8, -11.5, 0.3, 0, mWood);
+box(0.15, 0.9, 1.5, -11.6, 1.05, 0, mBlack);
 const tvScreen = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 0.75), new THREE.MeshStandardMaterial({ color: 0x111418, emissive: 0x4a5a6a, emissiveIntensity: .3 }));
 tvScreen.rotation.y = Math.PI / 2; tvScreen.position.set(-11.5, 1.05, 0); scene.add(tvScreen);
-box(2.6, 2.4, 0.4, -8, 1.2, 3.6, mDark);                                          // bookshelf
+box(2.6, 2.4, 0.4, -8, 1.2, 3.6, mDark);
 // ---------- Kitchen ----------
 box(6, 0.9, 0.7, 8, 0.45, -3.45, mCounter); box(0.9, 2, 0.8, 11.4, 1, -3.4, mWhite);
 box(2, 0.8, 1.2, 8, 0.4, 0.8, mWood);
@@ -215,7 +248,7 @@ bulb.position.set(8, 2.6, 0.3); scene.add(bulb);
 // ---------- Bedroom ----------
 box(2, 0.4, 3, -2.4, 0.2, -10.3, mDark); box(1.9, 0.25, 2.9, -2.4, 0.52, -10.3, mBed); box(1.2, 0.2, 0.5, -2.4, 0.72, -11.4, mBed, false);
 const wardrobe = box(1.8, 2.3, 0.7, 2.6, 1.15, -11.4, mDark);
-box(0.8, 0.8, 1.6, -3.45, 0.4, -6.4, mWood);                                      // desk
+box(0.8, 0.8, 1.6, -3.45, 0.4, -6.4, mWood);
 const win = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.4), new THREE.MeshBasicMaterial({ color: 0x1b2a4a }));
 win.position.set(0, 1.9, -11.83); scene.add(win);
 box(1.9, 0.06, 0.05, 0, 1.9, -11.8, mDark, false); box(0.06, 1.5, 0.05, 0, 1.9, -11.8, mDark, false);
@@ -223,7 +256,7 @@ box(1.9, 0.06, 0.05, 0, 1.9, -11.8, mDark, false); box(0.06, 1.5, 0.05, 0, 1.9, 
 box(0.8, 0.8, 0.8, 5.2, 0.4, 5.3, mCrate); box(0.7, 0.7, 0.7, 5.3, 0.35, 6.2, mCrate);
 box(0.9, 0.9, 0.9, 11.0, 0.45, 5.5, mCrate); box(0.8, 0.8, 0.8, 11.0, 0.4, 10.9, mCrate); box(0.8, 0.8, 0.8, 5.3, 0.4, 10.9, mCrate);
 cyl(0.4, 1, 6.2, 0.5, 8.2, mDark); cyl(0.4, 1, 10.6, 0.5, 8.0, mDark);
-box(0.5, 0.5, 0.5, 8.5, 0.25, 10, mCrate);                                        // candle crate
+box(0.5, 0.5, 0.5, 8.5, 0.25, 10, mCrate);
 cyl(0.03, 0.2, 8.5, 0.6, 10, mat(0xddd8c0, 1), false);
 const flame = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffa040 }));
 flame.position.set(8.5, 0.74, 10); scene.add(flame);
@@ -233,14 +266,14 @@ function makeLena() {
   const g = new THREE.Group();
   const skin = mat(0xcfc8c4, .9, { emissive: 0x1a1a20 }), dress = mat(0x9fb0c4, 1, { emissive: 0x0e141c }), hair = mat(0x1a120d, 1);
   const add = (geo, m, x, y, z, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.z = rz; o.castShadow = true; g.add(o); return o; };
-  add(new THREE.CylinderGeometry(0.16, 0.42, 1.0, 14), dress, 0, 0.75, 0);          // skirt
-  add(new THREE.CylinderGeometry(0.15, 0.17, 0.45, 12), dress, 0, 1.45, 0);         // torso
-  add(new THREE.SphereGeometry(0.17, 16, 14), skin, 0, 1.9, 0);                     // head
+  add(new THREE.CylinderGeometry(0.16, 0.42, 1.0, 14), dress, 0, 0.75, 0);
+  add(new THREE.CylinderGeometry(0.15, 0.17, 0.45, 12), dress, 0, 1.45, 0);
+  add(new THREE.SphereGeometry(0.17, 16, 14), skin, 0, 1.9, 0);
   add(new THREE.SphereGeometry(0.185, 16, 14), hair, 0, 1.93, -0.04).scale.set(1, 1.05, 1.05);
-  add(new THREE.CylinderGeometry(0.17, 0.12, 0.7, 10), hair, 0, 1.55, -0.1);        // long hair
-  add(new THREE.CylinderGeometry(0.04, 0.035, 0.7, 8), skin, -0.24, 1.3, 0, 0.12);  // arms
+  add(new THREE.CylinderGeometry(0.17, 0.12, 0.7, 10), hair, 0, 1.55, -0.1);
+  add(new THREE.CylinderGeometry(0.04, 0.035, 0.7, 8), skin, -0.24, 1.3, 0, 0.12);
   add(new THREE.CylinderGeometry(0.04, 0.035, 0.7, 8), skin, 0.24, 1.3, 0, -0.12);
-  add(new THREE.CylinderGeometry(0.045, 0.04, 0.5, 8), skin, -0.1, 0.25, 0);        // legs
+  add(new THREE.CylinderGeometry(0.045, 0.04, 0.5, 8), skin, -0.1, 0.25, 0);
   add(new THREE.CylinderGeometry(0.045, 0.04, 0.5, 8), skin, 0.1, 0.25, 0);
   const eye = mat(0x000000, 1);
   add(new THREE.SphereGeometry(0.03, 8, 8), eye, -0.06, 1.92, 0.15); add(new THREE.SphereGeometry(0.03, 8, 8), eye, 0.06, 1.92, 0.15);
@@ -276,14 +309,15 @@ function keyMesh(x, y, z, col) {
 // ======================= Audio (generated, no files) =======================
 let ac, master;
 function initAudio() {
-  if (ac) return;
+  if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
   try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+  if (ac.state === 'suspended') ac.resume();
   master = ac.createGain(); master.gain.value = 0.7; master.connect(ac.destination);
   const o = ac.createOscillator(), o2 = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
   o.type = 'sawtooth'; o.frequency.value = 38; o2.type = 'sine'; o2.frequency.value = 57;
   f.type = 'lowpass'; f.frequency.value = 140; g.gain.value = 0.05;
   o.connect(f); o2.connect(f); f.connect(g); g.connect(master); o.start(); o2.start();
-  setInterval(() => { if (!S.over) { Math.random() < .5 ? sfx.creak() : sfx.thud(.12); } }, 14000);
+  setInterval(() => { if (!S.over && S.locked) { Math.random() < .5 ? sfx.creak() : sfx.thud(.12); } }, 14000);
 }
 function tone(f, d, g, type = 'sine', slideTo) {
   if (!ac) return; const t = ac.currentTime, o = ac.createOscillator(), v = ac.createGain();
@@ -331,7 +365,7 @@ function updateSubs(dt) {
 }
 function readNote(title, text, after) {
   S.reading = true; S.afterRead = after; sfx.page();
-  $('note').innerHTML = '<h3>' + title + '</h3>' + text + '<div class="hint">[E] close</div>'; $('note').style.display = 'block';
+  $('note').innerHTML = '<h3>' + title + '</h3>' + text + '<div class="hint">' + (IS_TOUCH ? 'tap to close' : '[E] close') + '</div>'; $('note').style.display = 'block';
 }
 function closeNote() {
   if (!S.reading) return; S.reading = false; $('note').style.display = 'none';
@@ -414,6 +448,7 @@ const exitItem = addItem(exitDoor.mesh, 'Open front door', it => {
 
 // ======================= Player & collisions =======================
 const keys = {}; let yaw = 0, pitch = 0;
+const tmove = { f: 0, s: 0 }; let sprintTouch = false;
 const P = { x: 0, z: 2.4, bob: 0, stam: 1, step: 0 };
 function collides(x, z, r) {
   for (const b of colliders) {
@@ -423,10 +458,10 @@ function collides(x, z, r) {
   return false;
 }
 function movePlayer(dt) {
-  let f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
-  let s = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
-  const moving = f || s; if (moving) { const l = Math.hypot(f, s); f /= l; s /= l; }
-  const sprint = (keys.ShiftLeft || keys.ShiftRight) && moving && P.stam > 0.02;
+  let f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) + tmove.f;
+  let s = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + tmove.s;
+  const l = Math.hypot(f, s), moving = l > 0.05; if (l > 1) { f /= l; s /= l; }
+  const sprint = (keys.ShiftLeft || keys.ShiftRight || sprintTouch) && moving && P.stam > 0.02;
   P.stam = Math.max(0, Math.min(1, P.stam + (sprint ? -0.28 : 0.2) * dt));
   const sp = sprint ? 4.2 : 2.5;
   const dx = (-Math.sin(yaw) * f + Math.cos(yaw) * s) * sp * dt, dz = (-Math.cos(yaw) * f - Math.sin(yaw) * s) * sp * dt;
@@ -455,9 +490,14 @@ function findTarget() {
   }
   return best;
 }
+function interact() {
+  if (!S.started || !S.locked || S.over) return;
+  if (S.reading) { closeNote(); return; }
+  if (S.talking) return;
+  const t = findTarget(); if (t) t.use(t);
+}
 
 // ======================= The creature =======================
-// Graph of rooms/doorways so it walks through doors instead of walls.
 const NODES = { LR: [-8, 0], DW: [-4, 0], H: [0, 0], DE: [4, 0], K: [8, 0], DC: [8, 4], C: [8, 8], DN: [0, -4], B: [0, -8] };
 const ADJ = { LR: ['DW'], DW: ['LR', 'H'], H: ['DW', 'DE', 'DN'], DE: ['H', 'K'], K: ['DE', 'DC'], DC: ['K', 'C'], C: ['DC'], DN: ['H', 'B'], B: ['DN'] };
 function nearestNode(x, z) {
@@ -523,15 +563,16 @@ function updateLights(dt, near) {
 function showScreen(html, cls) { const s = $('screen'); s.className = cls || ''; s.innerHTML = html; s.style.display = 'flex'; }
 function die() {
   if (S.over) return; S.over = true; S.restart = true; sfx.scare();
-  $('red').style.opacity = 1; $('prompt').style.opacity = 0; if (document.exitPointerLock) document.exitPointerLock();
-  setTimeout(() => showScreen('<h1>IT FOUND YOU</h1><p>The house keeps its secrets.</p><p class="small">Click to try again</p>'), 1000);
+  $('red').style.opacity = 1; $('prompt').style.opacity = 0; $('joy').style.display = 'none';
+  if (document.exitPointerLock) document.exitPointerLock();
+  setTimeout(() => showScreen('<h1>IT FOUND YOU</h1><p>The house keeps its secrets.</p><p class="small">' + (IS_TOUCH ? 'Tap' : 'Click') + ' to try again</p>'), 1000);
 }
 function endGame() {
   if (S.over) return; S.over = true; S.restart = true; openDoor(exitDoor); sfx.creak();
-  $('prompt').style.opacity = 0; $('red').style.opacity = 0;
+  $('prompt').style.opacity = 0; $('red').style.opacity = 0; $('joy').style.display = 'none';
   setTimeout(() => {
     if (document.exitPointerLock) document.exitPointerLock();
-    showScreen('<h1>THE END</h1><p>The door opens onto cold morning light. Behind you, the house is finally silent.</p><p>For the first time in years, Sam doesn\'t look back.</p><p class="small"><br>Notes found: ' + S.notes + ' / 4 &nbsp;·&nbsp; Click to play again</p>', 'white');
+    showScreen('<h1>THE END</h1><p>The door opens onto cold morning light. Behind you, the house is finally silent.</p><p>For the first time in years, Sam doesn\'t look back.</p><p class="small"><br>Notes found: ' + S.notes + ' / 4 &nbsp;·&nbsp; ' + (IS_TOUCH ? 'Tap' : 'Click') + ' to play again</p>', 'white');
   }, 2200);
 }
 
@@ -552,7 +593,8 @@ function update(dt) {
   updateLights(dt, near);
   $('red').style.opacity = near < 3 ? (3 - near) / 3 * 0.35 : 0;
   const t = (!S.reading && !S.talking) ? findTarget() : null;
-  if (t) { $('prompt').textContent = '[E] ' + t.label; $('prompt').style.opacity = 1; } else $('prompt').style.opacity = 0;
+  if (t) { $('prompt').textContent = (IS_TOUCH ? 'Tap hand: ' : '[E] ') + t.label; $('prompt').style.opacity = 1; } else $('prompt').style.opacity = 0;
+  $('btnE').classList.toggle('on', !!t || S.reading);
 }
 const clock = new THREE.Clock();
 function loop() {
@@ -563,7 +605,7 @@ function loop() {
   renderer.render(scene, camera);
 }
 
-// ======================= Input & flow =======================
+// ======================= Flow: start / pause =======================
 function begin() {
   $('obj').style.display = 'block'; setObj('...');
   yaw = 0; pitch = 0; camera.position.set(P.x, 1.62, P.z); camera.rotation.set(0, 0, 0);
@@ -572,33 +614,103 @@ function begin() {
     ['', 'Three nights ago, my sister Lena called me. She was whispering.', 4.2],
     ['Lena (voicemail)', '"Sam, come to Hollow House. Don\'t let it hear you."', 4.5],
     ['', "The line went dead. And now the front door has locked behind me.", 4.5]
-  ], () => { setObj('Find Lena. Search the house.'); say('WASD move  ·  E interact  ·  Shift sprint', '', 5); });
+  ], () => {
+    setObj('Find Lena. Search the house.');
+    say(IS_TOUCH ? 'Left thumb: move  ·  Right thumb: look  ·  Hand button: interact' : 'WASD move  ·  E interact  ·  Shift sprint', '', 5);
+  });
+}
+function setPlaying(on) {
+  S.locked = on;
+  if (on) { $('screen').style.display = 'none'; if (!S.started) { S.started = true; begin(); } }
+  else {
+    resetJoy(); look.id = null; sprintTouch = false; $('btnRun').classList.remove('on');
+    if (S.started && !S.over) showScreen('<h1>PAUSED</h1><p class="small">' + (IS_TOUCH ? 'Tap' : 'Click') + ' to resume</p>');
+  }
+}
+function goFullscreen() {
+  try {
+    const el = document.documentElement, fn = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (fn) { const r = fn.call(el); if (r && r.catch) r.catch(() => {}); }
+  } catch (e) {}
+  try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {}
 }
 $('screen').addEventListener('click', () => {
   if (S.restart) { location.reload(); return; }
-  initAudio(); renderer.domElement.requestPointerLock();
+  initAudio();
+  if (IS_TOUCH) { goFullscreen(); setPlaying(true); }
+  else renderer.domElement.requestPointerLock();
 });
-document.addEventListener('pointerlockchange', () => {
-  S.locked = document.pointerLockElement === renderer.domElement;
-  if (S.locked) { $('screen').style.display = 'none'; if (!S.started) { S.started = true; begin(); } }
-  else if (S.started && !S.over) showScreen('<h1>PAUSED</h1><p class="small">Click to resume</p>');
-});
-document.addEventListener('pointerlockerror', () => showScreen('<h1>HOLLOW HOUSE</h1><p>Your browser blocked mouse capture. Try opening the page directly (not inside a preview frame) and click again.</p>'));
+
+// ---------- Desktop input (mouse + keyboard) ----------
+document.addEventListener('pointerlockchange', () => { if (!IS_TOUCH) setPlaying(document.pointerLockElement === renderer.domElement); });
+document.addEventListener('pointerlockerror', () => { if (!IS_TOUCH) showScreen('<h1>HOLLOW HOUSE</h1><p>Your browser blocked mouse capture. Open the page directly (not inside a preview frame) and click again.</p>'); });
 document.addEventListener('mousemove', e => {
-  if (!S.locked) return;
+  if (IS_TOUCH || !S.locked) return;
   yaw -= e.movementX * 0.0021; pitch = Math.max(-1.45, Math.min(1.45, pitch - e.movementY * 0.0021));
 });
-document.addEventListener('mousedown', () => { if (S.locked && S.reading) closeNote(); });
+document.addEventListener('mousedown', () => { if (!IS_TOUCH && S.locked && S.reading) closeNote(); });
 addEventListener('keydown', e => {
   keys[e.code] = true;
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
-  if (e.code === 'KeyE' && S.started && S.locked && !S.over) {
-    if (S.reading) { closeNote(); return; }
-    if (S.talking) return;
-    const t = findTarget(); if (t) t.use(t);
-  }
+  if (e.code === 'KeyE') interact();
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
+
+// ---------- Touch input ----------
+const joy = { id: null, x: 0, y: 0 }, look = { id: null, x: 0, y: 0 };
+const joyEl = $('joy'), knob = $('knob');
+function resetJoy() { joy.id = null; tmove.f = tmove.s = 0; joyEl.style.display = 'none'; knob.style.transform = ''; }
+document.addEventListener('touchstart', e => {
+  if (!IS_TOUCH || !S.locked || S.over) return;
+  e.preventDefault();
+  for (const t of e.changedTouches) {
+    if (S.reading) { closeNote(); continue; }
+    if (t.clientX < innerWidth * 0.45) {
+      if (joy.id === null) {
+        joy.id = t.identifier; joy.x = t.clientX; joy.y = t.clientY;
+        joyEl.style.left = t.clientX + 'px'; joyEl.style.top = t.clientY + 'px'; joyEl.style.display = 'block';
+      }
+    } else if (look.id === null) { look.id = t.identifier; look.x = t.clientX; look.y = t.clientY; }
+  }
+}, { passive: false });
+document.addEventListener('touchmove', e => {
+  if (!IS_TOUCH || !S.locked || S.over) return;
+  e.preventDefault();
+  for (const t of e.changedTouches) {
+    if (t.identifier === joy.id) {
+      let dx = t.clientX - joy.x, dy = t.clientY - joy.y; const l = Math.hypot(dx, dy), m = 50;
+      if (l > m) { dx = dx / l * m; dy = dy / l * m; }
+      knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+      tmove.s = dx / m; tmove.f = -dy / m;
+      if (Math.hypot(tmove.s, tmove.f) < 0.15) { tmove.s = 0; tmove.f = 0; }
+    } else if (t.identifier === look.id) {
+      yaw -= (t.clientX - look.x) * 0.006;
+      pitch = Math.max(-1.45, Math.min(1.45, pitch - (t.clientY - look.y) * 0.006));
+      look.x = t.clientX; look.y = t.clientY;
+    }
+  }
+}, { passive: false });
+function touchEnd(e) {
+  for (const t of e.changedTouches) {
+    if (t.identifier === joy.id) resetJoy();
+    if (t.identifier === look.id) look.id = null;
+  }
+}
+document.addEventListener('touchend', touchEnd);
+document.addEventListener('touchcancel', touchEnd);
+
+function bindBtn(id, down, up) {
+  const el = $(id);
+  el.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); down(); }, { passive: false });
+  const u = e => { e.preventDefault(); e.stopPropagation(); if (up) up(); };
+  el.addEventListener('touchend', u, { passive: false });
+  el.addEventListener('touchcancel', u, { passive: false });
+}
+bindBtn('btnE', () => interact());
+bindBtn('btnRun', () => { sprintTouch = true; $('btnRun').classList.add('on'); }, () => { sprintTouch = false; $('btnRun').classList.remove('on'); });
+bindBtn('btnPause', () => { if (S.locked && !S.over) setPlaying(false); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && IS_TOUCH && S.locked && !S.over) setPlaying(false); });
+document.addEventListener('contextmenu', e => e.preventDefault());
 
 loop();
 })();
